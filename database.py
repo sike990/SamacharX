@@ -1,0 +1,42 @@
+from datetime import date , timedelta
+import sqlite3
+class ArticleDB:
+
+  connection = None
+  cursor = None
+  table = None
+  def __init__(self, dbname = "articles.db"):
+    #connect to db and set connection and create table 
+    self.connection = sqlite3.connect(dbname)
+    self.cursor = self.connection.cursor()
+    self.table = "articles"
+    self.cursor.execute("""CREATE TABLE IF NOT EXISTS articles (id INTEGER PRIMARY KEY AUTOINCREMENT,url TEXT UNIQUE, title TEXT, Description TEXT, timestamp TEXT, llm_title TEXT,llm_description TEXT, status INTEGER NOT NULL)""")
+
+  def add_articles(self,newdata:dict):
+    #Update new data to table and make the status as 0
+    try:
+      self.cursor.execute(f"INSERT INTO {self.table} (url,title,description,timestamp,llm_title,llm_description,status) VALUES (?,?,?,?,?,?,?)",(newdata["url"],newdata["title"],newdata["description"],newdata["timestamp"],newdata.get("llm_title",None),newdata.get("llm_description",None),newdata["status"]))
+      self.connection.commit()
+    except sqlite3.IntegrityError as e:
+      print("Error inserting the article: ",e)
+  def delete(self,timedelta = timedelta(days = 5)):
+    #delete the data according to a timedelta
+    pass
+  
+  def get_unprocessed_data(self):
+    #return the data if status = 0
+    data = self.cursor.execute(f"SELECT * FROM {self.table} WHERE status = 0")
+    return data.fetchall()
+
+  def update_data(self,id,processed_data:dict)->None:
+    #updates the status of the row
+    try:
+      self.cursor.execute(
+        f"""UPDATE {self.table}
+          SET llm_title = ?,llm_description=?,status=?
+          WHERE id = ?
+        """,(processed_data["llm_title"],processed_data["llm_description"],processed_data["status"],processed_data["id"])
+      )
+      self.connection.commit()
+    except Exception as e:
+      print("Error updating the processed data : ",e)

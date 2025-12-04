@@ -28,7 +28,7 @@ class ArticleDB:
     data = self.cursor.execute(f"SELECT * FROM {self.table} WHERE status = 0")
     return data.fetchall()
 
-  def update_data(self,id,processed_data:dict)->None:
+  def update_data(self,processed_data:dict)->None:
     #updates the status of the row
     try:
       self.cursor.execute(
@@ -40,3 +40,12 @@ class ArticleDB:
       self.connection.commit()
     except Exception as e:
       print("Error updating the processed data : ",e)
+  
+  def get_all(self)->list[tuple]:
+    """Returns all the rows from the table"""
+    self.cursor.execute(f"SELECT * FROM {self.table}")
+    return self.cursor.fetchall()
+
+  def close_db(self)->None:
+    """Closes connection of the database"""
+    self.connection.close()

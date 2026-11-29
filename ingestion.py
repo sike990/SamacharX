@@ -11,25 +11,33 @@ logging.basicConfig(
     format="%(asctime)s - %(levelname)s -%(message)s"
 )
 
-def safe_run():
-    try:
-        if hasattr(ssl, '_create_unverified_context'):
-            ssl._create_default_https_context = ssl._create_unverified_context
-        def feed_data():
-            db = ArticleDB()
-            feed = feedparser.parse("https://techcrunch.com/feed/")
+FEED_URL = "https://techcrunch.com/feed/"
+MAX_ARTICLES = 10
 
-            for num,entry in enumerate(feed.entries):
-                if num >= 10:
-                    break
-                data = {
-                    "url" : entry.link,
-                    "title" : entry.title,
-                    "description" : entry.summary,
-                    "timestamp" : entry.published,
-                    "status" : 0
-                }
-                db.add_articles(data)
+
+def feed_data(feed_url: str = FEED_URL, limit: int = MAX_ARTICLES) -> int:
+    """Fetch the RSS feed and store new articles with status 0. Returns how many entries were read."""
+    if hasattr(ssl, '_create_unverified_context'):
+        ssl._create_default_https_context = ssl._create_unverified_context
+    db = ArticleDB()
+    feed = feedparser.parse(feed_url)
+    entries = feed.entries[:limit]
+    for entry in entries:
+        db.add_articles({
+            "url": entry.link,
+            "title": entry.title,
+            "description": entry.summary,
+            "timestamp": entry.published,
+            "status": 0
+        })
+    return len(entries)
+
+
+def safe_run():
+    """Run ingestion, logging any crash instead of raising it."""
+    try:
+        count = feed_data()
+        print(f"Ingested {count} feed entries.")
     except Exception as e:
         error_msg = f"Crash in ingestion : {str(e)} \n {traceback.format_exc()}"
         print(error_msg)

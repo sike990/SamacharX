@@ -60,6 +60,7 @@ The pipeline has four stages. They share one SQLite database, and each article's
    | `TELEGRAM_ADMIN_ID` | Your Telegram user ID, from [@userinfobot](https://t.me/userinfobot) |
    | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID` | Meta for Developers → WhatsApp → API Setup |
    | `MY_PHONE_NUMBER` | Recipient number, verified in the Meta dashboard (test mode) |
+| `GROQ_MODEL` *(optional)* | Groq model to use; defaults to `openai/gpt-oss-120b` |
 
    `.env` is git-ignored, so keys never end up in the repository.
 
@@ -78,7 +79,7 @@ In Telegram, `/start` checks that the bot is running and `/review` shows the nex
 - **Status-driven stages.** Each stage only reads the status it owns, so stages are decoupled: a crash in publishing never loses processed summaries, and any stage can be re-run safely.
 - **Human-in-the-loop.** LLM output is never published directly; the Telegram review step is the quality gate.
 - **Full-text grounding.** RSS descriptions are short, so the processor fetches the full article with Trafilatura and gives the LLM the real content, which reduces made-up details.
-- **Rate-limit friendly.** The processor pauses between LLM calls to stay within Groq's free-tier limits.
+- **Rate-limit friendly and retry-safe.** The processor pauses between LLM calls to stay within Groq's free-tier limits, and an article whose LLM call fails stays at status `0`, so the next run retries it instead of the whole batch stopping.
 - **Idempotent ingestion.** Article URLs are `UNIQUE` in the database, so re-running ingestion never creates duplicates.
 
 ## Tech stack

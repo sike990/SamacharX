@@ -12,10 +12,10 @@ def call_llm(data:dict,temp:float=0.7)->tuple:
     try:
         API_KEY = os.getenv("GROQ_API_KEY")
         if not API_KEY:
-            raise RunTimeError("API KEY NOT PRESENT")
+            raise RuntimeError("API KEY NOT PRESENT")
        #print("Flag 1")
         llm = ChatGroq(
-            model="moonshotai/kimi-k2-instruct-0905",
+            model=os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
             groq_api_key=API_KEY,
             temperature=temp
         )
@@ -72,7 +72,12 @@ def process_data():
                 "description":description,
                 "elaboration":elaboration
             }
-            llm_title,llm_description = call_llm(news)
+            result = call_llm(news)
+            if not result or not all(result):
+                # Leave the article at status 0 so the next run retries it.
+                print(f"Skipping article {id}: no usable LLM response")
+                continue
+            llm_title,llm_description = result
             data_to_update = {
                 "id":id,
                 "llm_title":llm_title,

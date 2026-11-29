@@ -18,7 +18,7 @@ def parse_json(data:str)->dict:
         if first_brace != -1 and end_brace != -1:
             pdata = data[first_brace:end_brace+1]
             pdata = pdata.strip()
-            json_data = json.loads(data)
+            json_data = json.loads(pdata)
             return json_data
         else:
             print(f"returned empty json")
@@ -31,8 +31,7 @@ def fetch_content(raw_data:str)->tuple:
     news_json = parse_json(raw_data)
     #print("Flag 6")
     #Do need work here to increase the roboustness in detecting the actual content of the json object
-    keys = list(news_json.keys())
-    llm_title = news_json.get(keys[0])
-    llm_description = news_json.get(keys[1])
+    llm_title = news_json.get("title")
+    llm_description = news_json.get("description")
     #print("Flag 7")
     return (llm_title,llm_description)

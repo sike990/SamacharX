@@ -1,4 +1,21 @@
-myenv
+#cache files
 __pycache__
+*.pyc
+
+#log files
+*.log
+
+#database
+*.db
+
+#virtual environment
+venv
+myenv
+
+#secrets
 .env
-articles.db
+
+#personal / scratch files
+Ignore/
+*.docx
+.DS_Store

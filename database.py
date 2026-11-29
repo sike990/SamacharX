@@ -23,10 +23,9 @@ class ArticleDB:
     #delete the data according to a timedelta
     pass
   
-  def get_unprocessed_data(self):
-    #return the data if status = 0
-    data = self.cursor.execute(f"SELECT * FROM {self.table} WHERE status = 0")
-    return data.fetchall()
+  def get_data(self,status:int=0):
+    self.cursor.execute(f"""SELECT * FROM {self.table} WHERE status = ? """,(status,))
+    return self.cursor.fetchall()
 
   def update_data(self,processed_data:dict)->None:
     #updates the status of the row
@@ -45,6 +44,14 @@ class ArticleDB:
     """Returns all the rows from the table"""
     self.cursor.execute(f"SELECT * FROM {self.table}")
     return self.cursor.fetchall()
+
+  def update_status(self,id:int,status:int)->None:
+    self.cursor.execute(f"""
+    UPDATE {self.table}
+    SET status = ?
+    WHERE id = ?
+    """,(status,id))
+    self.connection.commit()
 
   def close_db(self)->None:
     """Closes connection of the database"""

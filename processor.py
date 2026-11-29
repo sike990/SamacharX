@@ -58,7 +58,7 @@ def call_llm(data:dict,temp:float=0.7)->tuple:
 def process_data():
     """To process the unprocessed rows from the database and update the llm response into database"""
     db = ArticleDB()
-    tabledata = db.get_unprocessed_data()#returns list of tuples
+    tabledata = db.get_data(0)#returns list of tuples
         
     try:
         for article in tabledata:
